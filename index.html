@@ -3778,6 +3778,26 @@
       flex-shrink: 0;
       z-index: 28;
     }
+    .room-bar.collapsed {
+      display: none;
+    }
+    .room-bar-toggle-btn {
+      gap: 5px;
+      padding: 0 9px;
+      height: 30px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .room-bar-toggle-btn .room-chevron {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.16s ease;
+    }
+    .room-bar-toggle-btn.active .room-chevron {
+      transform: rotate(180deg);
+    }
     .room-bar-left,
     .room-bar-right {
       display: flex;
@@ -4479,15 +4499,36 @@
         display: none;
       }
     }
-    @media (max-width: 760px) {
+    @media (max-width: 900px) {
       .topbar {
         height: 48px;
         padding: 0 8px;
         gap: 6px;
       }
-      .topbar-center {
-        justify-content: flex-start;
+      .topbar-left,
+      .topbar-right {
+        flex-shrink: 0;
       }
+      .topbar-center {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .topbar-center::-webkit-scrollbar {
+        display: none;
+      }
+      .topbar-center .toolbar-group,
+      .topbar-center .toolbar-group > * {
+        flex-shrink: 0;
+      }
+    }
+    @media (max-width: 760px) {
       .room-bar {
         padding: 4px 8px;
         gap: 6px;
@@ -4730,6 +4771,11 @@
       </div>
 
       <div class="topbar-right">
+        <button class="btn btn-sm btn-toggle room-bar-toggle-btn active" id="toggle-room-bar-btn" type="button" title="พับ/เปิดแถบห้องออนไลน์และการเซฟ" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>ห้อง/เซฟ</span>
+          <svg class="room-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
         <button class="btn btn-icon btn-ghost" id="toggle-right-btn" title="เปิด/ปิดแผงทอยเต๋า">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
         </button>
@@ -5777,6 +5823,8 @@
         sidebarRight: $("sidebar-right"),
         toggleLeftBtn: $("toggle-left-btn"),
         toggleRightBtn: $("toggle-right-btn"),
+        toggleRoomBarBtn: $("toggle-room-bar-btn"),
+        roomBar: $("room-bar"),
         undoBtn: $("undo-btn"),
         redoBtn: $("redo-btn"),
 
@@ -11219,6 +11267,24 @@
         return n;
       }
 
+      function setRoomBarCollapsed(collapsed) {
+        if (!dom.roomBar) return;
+        const isCollapsed = !!collapsed;
+        dom.roomBar.classList.toggle("collapsed", isCollapsed);
+        if (dom.toggleRoomBarBtn) {
+          dom.toggleRoomBarBtn.classList.toggle("active", !isCollapsed);
+          dom.toggleRoomBarBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        }
+        setTimeout(() => {
+          resizeWeatherCanvas();
+          updateQuickbarPosition();
+        }, 30);
+      }
+
+      function isCompactScreen() {
+        return window.innerWidth < 900 || window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
+      }
+
       function updateRoomUI() {
         dom.connStatusPill.classList.remove("offline", "connecting", "online", "error");
         dom.connStatusPill.classList.add(net.status);
@@ -12132,6 +12198,7 @@
           net.retryCount = 0;
           startHeartbeat();
           updateRoomUI();
+          if (isCompactScreen()) setRoomBarCollapsed(true);
           showToast(`สร้างห้องสำเร็จ! รหัสห้อง: ${code}`);
         });
 
@@ -12232,6 +12299,7 @@
             startHeartbeat();
             updateRoomUI();
             sendPlayerHello();
+            if (isCompactScreen()) setRoomBarCollapsed(true);
             showToast(isReconnect ? `เชื่อมต่อกลับเข้าห้อง ${code} สำเร็จ!` : `เข้าร่วมห้อง ${code} สำเร็จ!`);
           });
 
@@ -14038,6 +14106,11 @@
         }
 
         // P2P Room controls
+        if (dom.toggleRoomBarBtn && dom.roomBar) {
+          dom.toggleRoomBarBtn.addEventListener("click", () => {
+            setRoomBarCollapsed(!dom.roomBar.classList.contains("collapsed"));
+          });
+        }
         dom.createRoomBtn.addEventListener("click", createRoom);
         dom.joinRoomForm.addEventListener("submit", (e) => {
           e.preventDefault();
