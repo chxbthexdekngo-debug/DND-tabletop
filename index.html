@@ -3246,6 +3246,125 @@
       font-variant-numeric: tabular-nums;
       text-shadow: 0 2px 14px rgba(250, 204, 21, 0.4);
     }
+    .dice-anim-dual-grid {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .dice-anim-dual-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 10px;
+      padding: 6px 14px;
+      min-width: 108px;
+    }
+    .dice-anim-dual-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #f3d57a;
+    }
+    .dice-anim-dual-val {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #facc15;
+      font-variant-numeric: tabular-nums;
+    }
+    .dice-anim-dual-formula {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    /* Grouped Action & Spell Level Sections */
+    .cards-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 230px;
+      padding: 8px 12px 10px;
+    }
+    .spell-group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(15, 18, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .spell-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .spell-group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffe3a8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .spell-group-cards {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+    }
+    .spell-slot-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-root);
+      border: 1px solid rgba(91, 155, 248, 0.35);
+      border-radius: 8px;
+      padding: 2px 7px;
+    }
+    .spell-slot-num {
+      width: 34px;
+      height: 20px;
+      text-align: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: #a8cdff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .spell-slot-controls.empty .spell-slot-num.cur {
+      color: #ff8e96;
+      border-color: rgba(224, 93, 93, 0.6);
+    }
+    .warlock-rest-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #c9abff;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid rgba(166, 124, 248, 0.32);
+      background: rgba(166, 124, 248, 0.08);
+    }
+    .warlock-rest-label input {
+      accent-color: #a67cf8;
+      cursor: pointer;
+    }
     .dice-anim-summary.fumble .dice-anim-total-val {
       color: #ff6b72;
       text-shadow: 0 2px 14px rgba(239, 68, 68, 0.45);
@@ -4562,6 +4681,13 @@
           <button class="btn btn-sm btn-rest-long dm-only" id="toolbar-long-rest-btn" type="button" title="พักยาว (Long Rest): ฟื้นฟู HP เต็ม รีเซ็ตสกิล และล้างสถานะ">
             🏕️ พักยาว
           </button>
+          <div class="divider dm-only"></div>
+          <button class="btn btn-sm btn-ghost btn-icon dm-only" id="undo-btn" type="button" title="ย้อนกลับ (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button class="btn btn-sm btn-ghost btn-icon dm-only" id="redo-btn" type="button" title="ทำซ้ำ / ไปข้างหน้า (Ctrl+Y / Ctrl+Shift+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          </button>
         </div>
 
         <!-- Weather Controls -->
@@ -5166,6 +5292,11 @@
             <span class="scene-count-chip" id="cards-count-badge">0</span>
           </div>
           <div class="cards-tray-actions">
+            <label class="warlock-rest-label" id="warlock-slots-label" title="เปิดไว้หากอาชีพนี้รีเซ็ตช่องเวทตอน Short Rest ด้วย (เช่น Warlock)">
+              <input type="checkbox" id="warlock-slots-checkbox" disabled />
+              <span>Short Rest คืนช่องเวท</span>
+            </label>
+            <button class="btn btn-sm" id="add-spell-level-btn" type="button" title="เพิ่มระดับเวทถัดไป (เช่น เวล 4, เวล 5)" disabled>+ เพิ่มระดับเวท</button>
             <button class="btn btn-sm btn-primary" id="add-card-btn" type="button" disabled>+ สร้างการ์ดใหม่</button>
             <button class="btn btn-sm" id="rest-cards-btn" type="button" title="รีเซ็ตจำนวนครั้งใช้สกิลทุกใบของตัวละครนี้ให้เต็ม" disabled>🔄 รีเซ็ตจำนวนครั้งทั้งหมด (Rest)</button>
             <button class="btn btn-sm btn-ghost btn-icon" id="close-cards-btn" type="button" title="พับแถบการ์ดสกิล">
@@ -5320,6 +5451,11 @@
               <span class="type-dot" style="background:#e5a93c;"></span>สกิลพิเศษ (สีเหลือง)
             </button>
           </div>
+        </div>
+
+        <div class="modal-field">
+          <label class="field-label" for="card-form-spell-level">ระดับเวท / หมวดหมู่</label>
+          <select class="rest-select" id="card-form-spell-level"></select>
         </div>
 
         <div class="modal-row">
@@ -5629,6 +5765,8 @@
         sidebarRight: $("sidebar-right"),
         toggleLeftBtn: $("toggle-left-btn"),
         toggleRightBtn: $("toggle-right-btn"),
+        undoBtn: $("undo-btn"),
+        redoBtn: $("redo-btn"),
 
         uploadMapBtn: $("upload-map-btn"),
         toggleScenesBtn: $("toggle-scenes-btn"),
@@ -5714,6 +5852,8 @@
         cardsTokenName: $("cards-token-name"),
         cardsCountBadge: $("cards-count-badge"),
         addCardBtn: $("add-card-btn"),
+        addSpellLevelBtn: $("add-spell-level-btn"),
+        warlockSlotsCheckbox: $("warlock-slots-checkbox"),
         restCardsBtn: $("rest-cards-btn"),
         closeCardsBtn: $("close-cards-btn"),
         cardsStrip: $("cards-strip"),
@@ -5725,6 +5865,7 @@
         cardFormIcon: $("card-form-icon"),
         cardFormName: $("card-form-name"),
         cardFormTypes: $("card-form-types"),
+        cardFormSpellLevel: $("card-form-spell-level"),
         cardFormFormula1: $("card-form-formula1"),
         cardFormFormula2: $("card-form-formula2"),
         cardFormMaxUses: $("card-form-max-uses"),
@@ -6284,6 +6425,7 @@
         renderSceneBar();
         renderInitiativePanel();
         highlightActiveTurnToken();
+        if (typeof updateUndoRedoButtons === "function") updateUndoRedoButtons();
       }
 
       function switchScene(sceneId, { fromRemote = false, notify = true } = {}) {
@@ -6814,11 +6956,14 @@
             ? 0
             : (resetUses ? maxUses : clamp(Number.isFinite(usesRaw) ? Math.floor(usesRaw) : maxUses, 0, maxUses));
           const resetMode = CARD_RESET_MODES[c.resetMode] ? c.resetMode : "short";
+          const rawLvl = Number(c.spellLevel);
+          const spellLevel = Number.isFinite(rawLvl) ? clamp(Math.floor(rawLvl), -1, 99) : -1;
           out.push({
             id: (!regenerateIds && typeof c.id === "string" && c.id) ? c.id : makeId("cd"),
             name,
             icon,
             type,
+            spellLevel,
             formula1: typeof c.formula1 === "string" ? c.formula1.trim().slice(0, 60) : "",
             formula2: typeof c.formula2 === "string" ? c.formula2.trim().slice(0, 60) : "",
             maxUses,
@@ -6830,6 +6975,56 @@
         return out;
       }
 
+      function createDefaultSpellSlots() {
+        return {
+          shortRestSlots: false,
+          maxLevel: 3,
+          levels: {
+            "1": { cur: 0, max: 0 },
+            "2": { cur: 0, max: 0 },
+            "3": { cur: 0, max: 0 }
+          }
+        };
+      }
+
+      function normalizeSpellSlots(raw) {
+        const base = createDefaultSpellSlots();
+        if (!raw || typeof raw !== "object") return base;
+        base.shortRestSlots = !!raw.shortRestSlots;
+        const rawMaxLvl = Number(raw.maxLevel);
+        base.maxLevel = Number.isFinite(rawMaxLvl) ? clamp(Math.floor(rawMaxLvl), 1, 99) : 3;
+        const srcLevels = (raw.levels && typeof raw.levels === "object") ? raw.levels : {};
+        base.levels = {};
+        for (let lvl = 1; lvl <= base.maxLevel; lvl++) {
+          const key = String(lvl);
+          const item = srcLevels[key] || {};
+          const maxNum = Number(item.max);
+          const max = Number.isFinite(maxNum) && maxNum > 0 ? clamp(Math.floor(maxNum), 0, 99) : 0;
+          const curNum = Number(item.cur);
+          const cur = Number.isFinite(curNum) ? clamp(Math.floor(curNum), 0, Math.max(max, 99)) : max;
+          base.levels[key] = { cur: max === 0 ? Math.max(0, cur) : Math.min(cur, max), max };
+        }
+        // Preserve any extra high-level keys if present
+        for (const k of Object.keys(srcLevels)) {
+          const n = Number(k);
+          if (Number.isInteger(n) && n >= 1 && n <= 99 && !base.levels[k]) {
+            if (n > base.maxLevel) base.maxLevel = n;
+            const item = srcLevels[k] || {};
+            const max = Number.isFinite(Number(item.max)) && Number(item.max) > 0 ? clamp(Math.floor(Number(item.max)), 0, 99) : 0;
+            const cur = Number.isFinite(Number(item.cur)) ? clamp(Math.floor(Number(item.cur)), 0, Math.max(max, 99)) : max;
+            base.levels[k] = { cur: max === 0 ? Math.max(0, cur) : Math.min(cur, max), max };
+          }
+        }
+        return base;
+      }
+
+      function getSpellLevelLabel(lvl) {
+        const n = Number(lvl);
+        if (n === 0) return "✨ Cantrip (เวทเวล 0)";
+        if (n >= 1) return `✨ เวทเวล ${n}`;
+        return "⚔️ สกิลทั่วไป / อาวุธ";
+      }
+
       function sendClientTokenDelta(token, fields = {}) {
         if (!token || net.role !== "guest") return;
         const msg = {
@@ -6838,6 +7033,7 @@
           tokenId: token.id
         };
         if (fields.cards !== undefined) msg.cards = fields.cards;
+        if (fields.spellSlots !== undefined) msg.spellSlots = fields.spellSlots;
         if (fields.stats !== undefined) msg.stats = fields.stats;
         if (fields.hp !== undefined) msg.hp = fields.hp;
         if (fields.maxHp !== undefined) msg.maxHp = fields.maxHp;
@@ -6847,13 +7043,27 @@
       function syncTokenCards(token) {
         if (!token) return;
         token.cards = normalizeCards(token.cards);
+        token.spellSlots = normalizeSpellSlots(token.spellSlots);
         renderCardsTray();
         saveLiveStateToActiveScene();
         scheduleAutoSave();
         if (net.role === "guest") {
-          sendClientTokenDelta(token, { cards: token.cards });
+          sendClientTokenDelta(token, { cards: token.cards, spellSlots: token.spellSlots });
         } else {
-          netSendIfTokenVisible(token, { type: "token_update", sceneId: state.activeSceneId, id: token.id, patch: { cards: token.cards } });
+          netSendIfTokenVisible(token, { type: "token_update", sceneId: state.activeSceneId, id: token.id, patch: { cards: token.cards, spellSlots: token.spellSlots } });
+        }
+      }
+
+      function syncTokenSpellSlots(token) {
+        if (!token) return;
+        token.spellSlots = normalizeSpellSlots(token.spellSlots);
+        renderCardsTray();
+        saveLiveStateToActiveScene();
+        scheduleAutoSave();
+        if (net.role === "guest") {
+          sendClientTokenDelta(token, { spellSlots: token.spellSlots });
+        } else {
+          netSendIfTokenVisible(token, { type: "token_update", sceneId: state.activeSceneId, id: token.id, patch: { spellSlots: token.spellSlots } });
         }
       }
 
@@ -7227,6 +7437,7 @@
           statuses: normalizeStatuses(token.statuses),
           hidden: !!token.hidden,
           cards: normalizeCards(token.cards, { resetUses: false, regenerateIds: true }),
+          spellSlots: normalizeSpellSlots(token.spellSlots),
           ownerId: (typeof token.ownerId === "string" && token.ownerId.trim()) ? token.ownerId.trim() : DM_OWNER_ID,
           ownerName: (typeof token.ownerName === "string" && token.ownerName.trim()) ? token.ownerName.trim().slice(0, 32) : "DM / มอนสเตอร์",
           deleteLocked: !!token.deleteLocked,
@@ -7538,6 +7749,132 @@
         dom.inspectorOwnerSelect.value = currentOwnerId;
       }
 
+      function buildActionCardEl(token, card) {
+        const typeMeta = CARD_TYPES[card.type] || CARD_TYPES.attack;
+        const slots = token.spellSlots || createDefaultSpellSlots();
+        const slotInfo = card.spellLevel >= 1 ? (slots.levels[String(card.spellLevel)] || { cur: 0, max: 0 }) : null;
+        const slotOut = slotInfo ? slotInfo.cur <= 0 : false;
+        const exhausted = (card.maxUses > 0 && card.uses <= 0) || slotOut;
+
+        const el = document.createElement("div");
+        el.className = "action-card" + (exhausted ? " exhausted" : "");
+        el.style.setProperty("--card-color", typeMeta.color);
+        el.title = slotOut
+          ? `${card.name} (ช่องเวทเวล ${card.spellLevel} หมดแล้ว)`
+          : (exhausted ? `${card.name} (หมดจำนวนครั้งแล้ว — คลิกเพื่อดูคำอธิบาย)` : `คลิกเพื่อใช้ "${card.name}"`);
+
+        const top = document.createElement("div");
+        top.className = "action-card-top";
+        const head = document.createElement("div");
+        head.className = "action-card-head";
+        const icon = document.createElement("span");
+        icon.className = "action-card-icon";
+        icon.textContent = card.icon;
+        const name = document.createElement("span");
+        name.className = "action-card-name";
+        name.textContent = card.name;
+        head.append(icon, name);
+
+        const btns = document.createElement("div");
+        btns.className = "action-card-btns";
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "card-mini-btn";
+        editBtn.title = "แก้ไขการ์ด";
+        editBtn.textContent = "✎";
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openCardEditorModal(card);
+        });
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "card-mini-btn danger";
+        delBtn.title = "ลบการ์ด";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!confirm(`ต้องการลบการ์ด "${card.name}" หรือไม่?`)) return;
+          token.cards = token.cards.filter((x) => x.id !== card.id);
+          syncTokenCards(token);
+          showToast(`ลบการ์ด "${card.name}" แล้ว`);
+        });
+        btns.append(editBtn, delBtn);
+        top.append(head, btns);
+
+        const fRow = document.createElement("div");
+        fRow.className = "action-card-formulas";
+        const typeChip = document.createElement("span");
+        typeChip.className = "card-type-chip";
+        typeChip.textContent = typeMeta.label;
+        fRow.appendChild(typeChip);
+        if (card.formula1) {
+          const c1 = document.createElement("span");
+          c1.className = "card-formula-chip";
+          c1.textContent = card.formula1;
+          fRow.appendChild(c1);
+        }
+        if (card.formula2) {
+          const c2 = document.createElement("span");
+          c2.className = "card-formula-chip";
+          c2.textContent = card.formula2;
+          fRow.appendChild(c2);
+        }
+        if (card.maxUses > 0) {
+          const rm = CARD_RESET_MODES[card.resetMode] || CARD_RESET_MODES.short;
+          const rChip = document.createElement("span");
+          rChip.className = `card-reset-chip ${rm.cls}`;
+          rChip.textContent = rm.chip;
+          rChip.title = `เงื่อนไขรีเซ็ต: ${rm.label}`;
+          fRow.appendChild(rChip);
+        }
+
+        const desc = document.createElement("div");
+        desc.className = "action-card-desc";
+        desc.textContent = card.description || "ไม่มีคำอธิบายเพิ่มเติม";
+
+        const footer = document.createElement("div");
+        footer.className = "action-card-footer";
+        const usesLabel = document.createElement("span");
+        if (card.maxUses > 0) {
+          usesLabel.className = "card-uses-label " + (card.uses <= 0 ? "zero" : "limited");
+          usesLabel.textContent = card.uses <= 0 ? `0/${card.maxUses} (หมด)` : `ใช้ได้: ${card.uses}/${card.maxUses}`;
+          const stepper = document.createElement("div");
+          stepper.className = "card-uses-stepper";
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "card-mini-btn";
+          minusBtn.textContent = "−";
+          minusBtn.title = "ลดจำนวนครั้งคงเหลือ";
+          minusBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            card.uses = Math.max(0, card.uses - 1);
+            syncTokenCards(token);
+          });
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "card-mini-btn";
+          plusBtn.textContent = "+";
+          plusBtn.title = "เพิ่มจำนวนครั้งคงเหลือ";
+          plusBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            card.uses = Math.min(card.maxUses, card.uses + 1);
+            syncTokenCards(token);
+          });
+          stepper.append(minusBtn, plusBtn);
+          footer.append(usesLabel, stepper);
+        } else {
+          usesLabel.className = "card-uses-label";
+          usesLabel.textContent = card.spellLevel === 0
+            ? "Cantrip (ไม่จำกัด)"
+            : (card.spellLevel >= 1 ? `ใช้ช่องเวทเวล ${card.spellLevel}` : "ใช้ได้: ไม่จำกัด");
+          footer.appendChild(usesLabel);
+        }
+
+        el.addEventListener("click", () => useActionCard(token, card));
+        el.append(top, fRow, desc, footer);
+        return el;
+      }
+
       function renderCardsTray() {
         if (!dom.cardsStrip) return;
         const token = getSelectedToken();
@@ -7548,6 +7885,11 @@
           dom.cardsTokenName.textContent = "ยังไม่ได้เลือกโทเค็น";
           dom.cardsCountBadge.textContent = "0";
           dom.addCardBtn.disabled = true;
+          if (dom.addSpellLevelBtn) dom.addSpellLevelBtn.disabled = true;
+          if (dom.warlockSlotsCheckbox) {
+            dom.warlockSlotsCheckbox.disabled = true;
+            dom.warlockSlotsCheckbox.checked = false;
+          }
           dom.restCardsBtn.disabled = true;
           const empty = document.createElement("div");
           empty.className = "cards-empty-state";
@@ -7561,6 +7903,11 @@
           dom.cardsTokenName.textContent = token.name;
           dom.cardsCountBadge.textContent = "🔒";
           dom.addCardBtn.disabled = true;
+          if (dom.addSpellLevelBtn) dom.addSpellLevelBtn.disabled = true;
+          if (dom.warlockSlotsCheckbox) {
+            dom.warlockSlotsCheckbox.disabled = true;
+            dom.warlockSlotsCheckbox.checked = false;
+          }
           dom.restCardsBtn.disabled = true;
           const locked = document.createElement("div");
           locked.className = "cards-empty-state";
@@ -7572,143 +7919,128 @@
         }
 
         const cards = normalizeCards(token.cards);
+        const slots = normalizeSpellSlots(token.spellSlots);
+        for (const c of cards) {
+          if (c.spellLevel > slots.maxLevel) {
+            slots.maxLevel = c.spellLevel;
+            slots.levels[String(c.spellLevel)] = slots.levels[String(c.spellLevel)] || { cur: 0, max: 0 };
+          }
+        }
         token.cards = cards;
+        token.spellSlots = slots;
+
         dom.cardsTokenDot.style.background = token.color || "#e5a93c";
         dom.cardsTokenName.textContent = token.name;
         dom.cardsCountBadge.textContent = String(cards.length);
         dom.addCardBtn.disabled = false;
-        dom.restCardsBtn.disabled = !cards.some((c) => c.maxUses > 0);
+        if (dom.addSpellLevelBtn) dom.addSpellLevelBtn.disabled = false;
+        if (dom.warlockSlotsCheckbox) {
+          dom.warlockSlotsCheckbox.disabled = false;
+          dom.warlockSlotsCheckbox.checked = !!slots.shortRestSlots;
+        }
+        const hasAnySlotMax = Object.values(slots.levels).some((lv) => lv && lv.max > 0);
+        dom.restCardsBtn.disabled = !cards.some((c) => c.maxUses > 0) && !hasAnySlotMax;
 
-        if (cards.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "cards-empty-state";
-          empty.innerHTML = `<span>ตัวละครนี้ยังไม่มีการ์ดสกิล/ไอเทม กด <strong>+ สร้างการ์ดใหม่</strong> เพื่อเพิ่มการ์ดแรก</span>`;
-          dom.cardsStrip.appendChild(empty);
-          return;
+        // Group cards by spellLevel (-1 = normal, 0 = cantrip, 1..maxLevel = spell levels)
+        const groupMap = new Map();
+        for (const c of cards) {
+          const lvl = c.spellLevel ?? -1;
+          if (!groupMap.has(lvl)) groupMap.set(lvl, []);
+          groupMap.get(lvl).push(c);
         }
 
-        cards.forEach((card) => {
-          const typeMeta = CARD_TYPES[card.type] || CARD_TYPES.attack;
-          const exhausted = card.maxUses > 0 && card.uses <= 0;
-          const el = document.createElement("div");
-          el.className = "action-card" + (exhausted ? " exhausted" : "");
-          el.style.setProperty("--card-color", typeMeta.color);
-          el.title = exhausted
-            ? `${card.name} (หมดจำนวนครั้งแล้ว — คลิกเพื่อดูคำอธิบาย)`
-            : `คลิกเพื่อใช้ "${card.name}"`;
+        const levelsToRender = [];
+        if (groupMap.has(-1)) levelsToRender.push(-1);
+        if (groupMap.has(0)) levelsToRender.push(0);
+        for (let lvl = 1; lvl <= slots.maxLevel; lvl++) {
+          levelsToRender.push(lvl);
+        }
 
-          // Top row
-          const top = document.createElement("div");
-          top.className = "action-card-top";
-          const head = document.createElement("div");
-          head.className = "action-card-head";
-          const icon = document.createElement("span");
-          icon.className = "action-card-icon";
-          icon.textContent = card.icon;
-          const name = document.createElement("span");
-          name.className = "action-card-name";
-          name.textContent = card.name;
-          head.append(icon, name);
+        if (cards.length === 0 && !hasAnySlotMax && slots.maxLevel <= 3) {
+          const empty = document.createElement("div");
+          empty.className = "cards-empty-state";
+          empty.innerHTML = `<span>ตัวละครนี้ยังไม่มีการ์ดสกิล/ไอเทม กด <strong>+ สร้างการ์ดใหม่</strong> หรือตั้งค่าช่องเวทมนตร์ด้านล่าง</span>`;
+          dom.cardsStrip.appendChild(empty);
+        }
 
-          const btns = document.createElement("div");
-          btns.className = "action-card-btns";
-          const editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.className = "card-mini-btn";
-          editBtn.title = "แก้ไขการ์ด";
-          editBtn.textContent = "✎";
-          editBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openCardEditorModal(card);
-          });
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "card-mini-btn danger";
-          delBtn.title = "ลบการ์ด";
-          delBtn.textContent = "×";
-          delBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (!confirm(`ต้องการลบการ์ด "${card.name}" หรือไม่?`)) return;
-            token.cards = token.cards.filter((x) => x.id !== card.id);
-            syncTokenCards(token);
-            showToast(`ลบการ์ด "${card.name}" แล้ว`);
-          });
-          btns.append(editBtn, delBtn);
-          top.append(head, btns);
+        levelsToRender.forEach((lvl) => {
+          const groupCards = groupMap.get(lvl) || [];
+          const sec = document.createElement("div");
+          sec.className = "spell-group-section";
 
-          // Formulas & type row
-          const fRow = document.createElement("div");
-          fRow.className = "action-card-formulas";
-          const typeChip = document.createElement("span");
-          typeChip.className = "card-type-chip";
-          typeChip.textContent = typeMeta.label;
-          fRow.appendChild(typeChip);
-          if (card.formula1) {
-            const c1 = document.createElement("span");
-            c1.className = "card-formula-chip";
-            c1.textContent = card.formula1;
-            fRow.appendChild(c1);
+          const header = document.createElement("div");
+          header.className = "spell-group-header";
+          const titleEl = document.createElement("div");
+          titleEl.className = "spell-group-title";
+          titleEl.textContent = getSpellLevelLabel(lvl);
+          if (groupCards.length > 0) {
+            const cnt = document.createElement("span");
+            cnt.className = "scene-count-chip";
+            cnt.textContent = String(groupCards.length);
+            titleEl.appendChild(cnt);
           }
-          if (card.formula2) {
-            const c2 = document.createElement("span");
-            c2.className = "card-formula-chip";
-            c2.textContent = card.formula2;
-            fRow.appendChild(c2);
-          }
-          if (card.maxUses > 0) {
-            const rm = CARD_RESET_MODES[card.resetMode] || CARD_RESET_MODES.short;
-            const rChip = document.createElement("span");
-            rChip.className = `card-reset-chip ${rm.cls}`;
-            rChip.textContent = rm.chip;
-            rChip.title = `เงื่อนไขรีเซ็ต: ${rm.label}`;
-            fRow.appendChild(rChip);
-          }
+          header.appendChild(titleEl);
 
-          // Description
-          const desc = document.createElement("div");
-          desc.className = "action-card-desc";
-          desc.textContent = card.description || "ไม่มีคำอธิบายเพิ่มเติม";
+          if (lvl >= 1) {
+            const key = String(lvl);
+            const slotObj = slots.levels[key] || { cur: 0, max: 0 };
+            slots.levels[key] = slotObj;
 
-          // Footer: uses counter
-          const footer = document.createElement("div");
-          footer.className = "action-card-footer";
-          const usesLabel = document.createElement("span");
-          if (card.maxUses > 0) {
-            usesLabel.className = "card-uses-label " + (card.uses <= 0 ? "zero" : "limited");
-            usesLabel.textContent = card.uses <= 0 ? `0/${card.maxUses} (หมด)` : `ใช้ได้: ${card.uses}/${card.maxUses}`;
-            const stepper = document.createElement("div");
-            stepper.className = "card-uses-stepper";
-            const minusBtn = document.createElement("button");
-            minusBtn.type = "button";
-            minusBtn.className = "card-mini-btn";
-            minusBtn.textContent = "−";
-            minusBtn.title = "ลดจำนวนครั้งคงเหลือ";
-            minusBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              card.uses = Math.max(0, card.uses - 1);
-              syncTokenCards(token);
+            const ctrl = document.createElement("div");
+            ctrl.className = "spell-slot-controls" + (slotObj.max > 0 && slotObj.cur <= 0 ? " empty" : "");
+            const lbl = document.createElement("span");
+            lbl.textContent = `ช่องเวทเวล ${lvl}:`;
+
+            const curInp = document.createElement("input");
+            curInp.type = "number";
+            curInp.className = "spell-slot-num cur";
+            curInp.min = "0";
+            curInp.max = "99";
+            curInp.value = String(slotObj.cur);
+            curInp.title = "จำนวนช่องเวทคงเหลือ";
+            curInp.addEventListener("change", () => {
+              const v = Math.max(0, Math.floor(Number(curInp.value) || 0));
+              slotObj.cur = slotObj.max > 0 ? Math.min(v, slotObj.max) : v;
+              if (slotObj.cur > slotObj.max) slotObj.max = slotObj.cur;
+              syncTokenSpellSlots(token);
             });
-            const plusBtn = document.createElement("button");
-            plusBtn.type = "button";
-            plusBtn.className = "card-mini-btn";
-            plusBtn.textContent = "+";
-            plusBtn.title = "เพิ่มจำนวนครั้งคงเหลือ";
-            plusBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              card.uses = Math.min(card.maxUses, card.uses + 1);
-              syncTokenCards(token);
+
+            const sep = document.createElement("span");
+            sep.textContent = "/";
+
+            const maxInp = document.createElement("input");
+            maxInp.type = "number";
+            maxInp.className = "spell-slot-num";
+            maxInp.min = "0";
+            maxInp.max = "99";
+            maxInp.value = String(slotObj.max);
+            maxInp.title = "จำนวนช่องเวทสูงสุด (พิมพ์แก้ได้ตลอดเวลา)";
+            maxInp.addEventListener("change", () => {
+              const nextMax = clamp(Math.floor(Number(maxInp.value) || 0), 0, 99);
+              const prevMax = slotObj.max;
+              slotObj.max = nextMax;
+              if (prevMax === 0 && nextMax > 0 && slotObj.cur === 0) {
+                slotObj.cur = nextMax;
+              } else if (slotObj.cur > nextMax) {
+                slotObj.cur = nextMax;
+              }
+              syncTokenSpellSlots(token);
             });
-            stepper.append(minusBtn, plusBtn);
-            footer.append(usesLabel, stepper);
-          } else {
-            usesLabel.className = "card-uses-label";
-            usesLabel.textContent = "ใช้ได้: ไม่จำกัด";
-            footer.appendChild(usesLabel);
+
+            ctrl.append(lbl, curInp, sep, maxInp);
+            header.appendChild(ctrl);
           }
 
-          el.addEventListener("click", () => useActionCard(token, card));
-          el.append(top, fRow, desc, footer);
-          dom.cardsStrip.appendChild(el);
+          sec.appendChild(header);
+
+          if (groupCards.length > 0) {
+            const row = document.createElement("div");
+            row.className = "spell-group-cards";
+            groupCards.forEach((card) => row.appendChild(buildActionCardEl(token, card)));
+            sec.appendChild(row);
+          }
+
+          dom.cardsStrip.appendChild(sec);
         });
       }
 
@@ -7730,6 +8062,31 @@
         }
       }
 
+      function populateCardSpellLevelSelect(token, currentLevel = -1) {
+        if (!dom.cardFormSpellLevel) return;
+        dom.cardFormSpellLevel.textContent = "";
+        const slots = normalizeSpellSlots(token && token.spellSlots);
+        const maxOptLvl = Math.max(3, slots.maxLevel, Number(currentLevel) || 0);
+
+        const baseOpts = [
+          { val: "-1", text: "สกิลทั่วไป / อาวุธ (ไม่ใช้ช่องเวท)" },
+          { val: "0", text: "Cantrip (เวทเวล 0 - ใช้ไม่จำกัด)" }
+        ];
+        for (const o of baseOpts) {
+          const opt = document.createElement("option");
+          opt.value = o.val;
+          opt.textContent = o.text;
+          dom.cardFormSpellLevel.appendChild(opt);
+        }
+        for (let lvl = 1; lvl <= maxOptLvl; lvl++) {
+          const opt = document.createElement("option");
+          opt.value = String(lvl);
+          opt.textContent = `เวทเวล ${lvl}`;
+          dom.cardFormSpellLevel.appendChild(opt);
+        }
+        dom.cardFormSpellLevel.value = String(currentLevel ?? -1);
+      }
+
       function openCardEditorModal(card = null) {
         const token = getSelectedToken();
         if (!token) {
@@ -7741,6 +8098,7 @@
         dom.cardFormIcon.value = card ? card.icon : "";
         dom.cardFormName.value = card ? card.name : "";
         setCardFormType(card ? card.type : "attack");
+        populateCardSpellLevelSelect(token, card && card.spellLevel !== undefined ? card.spellLevel : -1);
         dom.cardFormFormula1.value = card ? card.formula1 : "";
         dom.cardFormFormula2.value = card ? card.formula2 : "";
         dom.cardFormMaxUses.value = card && card.maxUses > 0 ? String(card.maxUses) : "";
@@ -7819,7 +8177,19 @@
           return;
         }
 
-        // Parse formulas first so invalid formula doesn't consume a charge
+        const spellLvl = Number(card.spellLevel ?? -1);
+        const slots = normalizeSpellSlots(token.spellSlots);
+        let targetSlot = null;
+        if (spellLvl >= 1) {
+          targetSlot = slots.levels[String(spellLvl)] || { cur: 0, max: 0 };
+          if (targetSlot.cur <= 0) {
+            showToast(`ช่องเวทเวล ${spellLvl} หมดแล้ว! กรุณาเติมช่องเวทหรือพักผ่อน (Rest)`);
+            openCardViewModal(card);
+            return;
+          }
+        }
+
+        // Parse formulas first so invalid formula doesn't consume a charge or spell slot
         let r1 = null;
         let r2 = null;
         try {
@@ -7834,37 +8204,64 @@
           return;
         }
 
-        // Deduct 1 charge if limited
+        // Deduct 1 charge if limited and/or 1 shared spell slot if spellLevel >= 1
+        let mutatedToken = false;
         if (card.maxUses > 0) {
           card.uses = Math.max(0, card.uses - 1);
+          mutatedToken = true;
+        }
+        if (targetSlot) {
+          targetSlot.cur = Math.max(0, targetSlot.cur - 1);
+          slots.levels[String(spellLvl)] = targetSlot;
+          token.spellSlots = slots;
+          mutatedToken = true;
+        }
+        if (mutatedToken) {
           syncTokenCards(token);
         }
 
-        // Build rich dice/card history entry
+        // Build rich dice/card history entry (keep Dual Rolls strictly separate)
         const now = new Date();
         const time = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         const roller = token.name || (net.role === "host" ? "โฮสต์" : (net.role === "guest" ? "เพื่อน" : ""));
         const primary = r1 || r2;
 
         let result;
-        if (primary) {
-          const bothFormula = (r1 && r2) ? `${r1.formula} | ${r2.formula}` : primary.formula;
-          const bothSummary = (r1 && r2)
-            ? `เต๋า 1: ${r1.summary} = ${r1.total}  •  เต๋า 2: ${r2.summary} = ${r2.total}`
-            : primary.summary;
+        if (r1 && r2) {
+          result = {
+            rollId: makeId("roll"),
+            roller,
+            formula: `${r1.formula} | ${r2.formula}`,
+            total: `${r1.total} | ${r2.total}`,
+            parts: [...(r1.parts || []), ...(r2.parts || [])],
+            isCrit: !!r1.isCrit,
+            isFumble: !!r1.isFumble,
+            hasDualRolls: true,
+            primaryLabel: "ช่อง 1 (ทอยตี)",
+            primaryFormula: r1.formula,
+            primaryTotal: r1.total,
+            primaryParts: r1.parts,
+            secondaryLabel: "ช่อง 2 (ดาเมจ/ผล)",
+            secondaryFormula: r2.formula,
+            secondaryTotal: r2.total,
+            secondaryParts: r2.parts,
+            time,
+            summary: `ช่อง 1 [${r1.formula}]: ${r1.summary} = ${r1.total}  •  ช่อง 2 [${r2.formula}]: ${r2.summary} = ${r2.total}`,
+            cardName: card.name,
+            cardIcon: card.icon,
+            cardType: card.type,
+            cardDesc: card.description || ""
+          };
+        } else if (primary) {
           result = {
             ...primary,
             rollId: makeId("roll"),
             roller,
-            formula: bothFormula,
-            summary: bothSummary,
             time,
             cardName: card.name,
             cardIcon: card.icon,
             cardType: card.type,
-            cardDesc: card.description || "",
-            secondaryTotal: (r1 && r2) ? r2.total : null,
-            secondaryFormula: (r1 && r2) ? r2.formula : null
+            cardDesc: card.description || ""
           };
         } else {
           result = {
@@ -7885,12 +8282,20 @@
           };
         }
 
+        const isSecret = isDM() && !!state.secretRoll;
+        if (isSecret) {
+          result.isSecret = true;
+          result.roller = "DM";
+        }
+
         applyIncomingRoll(result, false);
-        netSend({ type: "dice_roll", result });
-        showToast(`${card.icon} ${token.name} ใช้ "${card.name}"${r1 && r2 ? ` (${r1.total} / ${r2.total})` : (primary ? ` ได้ ${primary.total}` : "")}`);
+        if (!isSecret) {
+          netSend({ type: "dice_roll", result });
+        }
+        showToast(`${card.icon} ${token.name} ใช้ "${card.name}"${r1 && r2 ? ` (ช่อง 1: ${r1.total} | ช่อง 2: ${r2.total})` : (primary ? ` ได้ ${primary.total}` : "")}`);
       }
 
-      function createToken({ id, name, image, color, x, y, size, z, hp, maxHp, statuses, hidden, cards, ownerId, ownerName, deleteLocked, sheet }, fromRemote = false) {
+      function createToken({ id, name, image, color, x, y, size, z, hp, maxHp, statuses, hidden, cards, spellSlots, ownerId, ownerName, deleteLocked, sheet }, fromRemote = false) {
         const isHidden = !!hidden;
         if (fromRemote && isHidden && !isDM()) {
           return null;
@@ -7902,6 +8307,9 @@
         const tokenId = id || makeId("tk");
         if (state.tokens.some((t) => t.id === tokenId)) {
           return state.tokens.find((t) => t.id === tokenId);
+        }
+        if (!fromRemote && isDM() && !isHydrating) {
+          pushUndoSnapshot();
         }
 
         const center = getViewportCenterOnBoard();
@@ -7941,6 +8349,7 @@
           statuses: cleanStatuses,
           hidden: isHidden,
           cards: normalizeCards(cards),
+          spellSlots: normalizeSpellSlots(spellSlots),
           ownerId: finalOwnerId,
           ownerName: finalOwnerName,
           deleteLocked: !!deleteLocked,
@@ -8176,12 +8585,14 @@
           patch.maxHp !== undefined ||
           patch.statuses !== undefined ||
           patch.cards !== undefined ||
+          patch.spellSlots !== undefined ||
           patch.ownerId !== undefined ||
           patch.ownerName !== undefined ||
           patch.deleteLocked !== undefined ||
           patch.sheet !== undefined
         ) {
           if (patch.cards !== undefined) token.cards = normalizeCards(patch.cards);
+          if (patch.spellSlots !== undefined) token.spellSlots = normalizeSpellSlots(patch.spellSlots);
           if (patch.deleteLocked !== undefined) token.deleteLocked = !!patch.deleteLocked;
           if (patch.sheet !== undefined) token.sheet = normalizeSheet(patch.sheet);
           renderTokenList();
@@ -8212,6 +8623,7 @@
             showToast(`"${removed.name}" ถูกล็อกห้ามลบอยู่ กรุณาปลดล็อกแม่กุญแจก่อน`);
             return;
           }
+          if (isDM() && !isHydrating) pushUndoSnapshot();
         }
         state.tokens.splice(idx, 1);
         const el = findTokenEl(id);
@@ -8234,6 +8646,7 @@
 
       function clearAllTokens(fromRemote = false) {
         if (state.tokens.length === 0) return;
+        if (!fromRemote && isDM() && !isHydrating) pushUndoSnapshot();
         const kept = [];
         let removedCount = 0;
         let lockedCount = 0;
@@ -8587,6 +9000,9 @@
         let offsetX = 0;
         let offsetY = 0;
         let activePointerId = null;
+        let dragStartSnapshot = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
 
         const cancelDrag = (sendFinal = false) => {
           if (!dragging) return;
@@ -8601,11 +9017,16 @@
           if (sendFinal) {
             const token = state.tokens.find((t) => t.id === tokenId);
             if (token) {
+              if (dragStartSnapshot && isDM() && (Math.abs(token.x - dragStartX) > 1 || Math.abs(token.y - dragStartY) > 1)) {
+                pushUndoSnapshot(dragStartSnapshot);
+              }
+              dragStartSnapshot = null;
               saveLiveStateToActiveScene();
               scheduleAutoSave();
               netSendIfTokenVisible(token, { type: "token_update", sceneId: state.activeSceneId, id: token.id, patch: { x: Math.round(token.x), y: Math.round(token.y), z: token.z } });
             }
           }
+          dragStartSnapshot = null;
         };
 
         el.addEventListener("pointerdown", (e) => {
@@ -8638,6 +9059,9 @@
           const pos = screenToBoard(e.clientX, e.clientY);
           offsetX = token.x - pos.x;
           offsetY = token.y - pos.y;
+          dragStartX = token.x;
+          dragStartY = token.y;
+          dragStartSnapshot = isDM() ? captureSceneHistorySnapshot() : null;
           dragging = true;
           activePointerId = e.pointerId;
           net.activeDragTokenId = tokenId;
@@ -9656,17 +10080,42 @@
         formulaEl.className = "dice-anim-formula";
         formulaEl.textContent = `สูตร: ${result.formula || ""}`;
 
-        const totalRow = document.createElement("div");
-        totalRow.className = "dice-anim-total-row";
-        const totalLabel = document.createElement("span");
-        totalLabel.className = "dice-anim-total-label";
-        totalLabel.textContent = "ผลรวมทั้งหมด";
-        const totalVal = document.createElement("span");
-        totalVal.className = "dice-anim-total-val";
-        totalVal.textContent = String(result.total ?? "");
-        totalRow.append(totalLabel, totalVal);
-
-        dom.diceAnimSummary.append(metaEl, formulaEl, totalRow);
+        dom.diceAnimSummary.append(metaEl, formulaEl);
+        if (result.hasDualRolls) {
+          const dualGrid = document.createElement("div");
+          dualGrid.className = "dice-anim-dual-grid";
+          const mkBox = (lbl, val, fml) => {
+            const box = document.createElement("div");
+            box.className = "dice-anim-dual-box";
+            const lEl = document.createElement("div");
+            lEl.className = "dice-anim-dual-label";
+            lEl.textContent = lbl;
+            const vEl = document.createElement("div");
+            vEl.className = "dice-anim-dual-val";
+            vEl.textContent = String(val ?? "");
+            const fEl = document.createElement("div");
+            fEl.className = "dice-anim-dual-formula";
+            fEl.textContent = fml || "";
+            box.append(lEl, vEl, fEl);
+            return box;
+          };
+          dualGrid.append(
+            mkBox(result.primaryLabel || "ช่อง 1 (ทอยตี)", result.primaryTotal, result.primaryFormula),
+            mkBox(result.secondaryLabel || "ช่อง 2 (ดาเมจ/ผล)", result.secondaryTotal, result.secondaryFormula)
+          );
+          dom.diceAnimSummary.appendChild(dualGrid);
+        } else {
+          const totalRow = document.createElement("div");
+          totalRow.className = "dice-anim-total-row";
+          const totalLabel = document.createElement("span");
+          totalLabel.className = "dice-anim-total-label";
+          totalLabel.textContent = "ผลรวมทั้งหมด";
+          const totalVal = document.createElement("span");
+          totalVal.className = "dice-anim-total-val";
+          totalVal.textContent = String(result.total ?? "");
+          totalRow.append(totalLabel, totalVal);
+          dom.diceAnimSummary.appendChild(totalRow);
+        }
 
         overlay.classList.add("active");
         playDiceRollSound(totalDice);
@@ -9805,15 +10254,27 @@
 
         const totalWrap = document.createElement("div");
         totalWrap.className = "drt-total-wrap";
-        const totalEl = document.createElement("div");
-        totalEl.className = "drt-total";
-        totalEl.textContent = String(result.total ?? "");
-        totalWrap.appendChild(totalEl);
-        if (result.secondaryTotal !== null && result.secondaryTotal !== undefined) {
+        if (result.hasDualRolls) {
+          const totalEl = document.createElement("div");
+          totalEl.className = "drt-total";
+          totalEl.style.fontSize = "22px";
+          totalEl.textContent = String(result.primaryTotal ?? "");
           const secEl = document.createElement("div");
           secEl.className = "drt-secondary";
-          secEl.textContent = `เต๋า 2: ${result.secondaryTotal}`;
-          totalWrap.appendChild(secEl);
+          secEl.style.color = "#ffe3a8";
+          secEl.textContent = `ช่อง 2: ${result.secondaryTotal}`;
+          totalWrap.append(totalEl, secEl);
+        } else {
+          const totalEl = document.createElement("div");
+          totalEl.className = "drt-total";
+          totalEl.textContent = String(result.total ?? "");
+          totalWrap.appendChild(totalEl);
+          if (result.secondaryTotal !== null && result.secondaryTotal !== undefined) {
+            const secEl = document.createElement("div");
+            secEl.className = "drt-secondary";
+            secEl.textContent = `เต๋า 2: ${result.secondaryTotal}`;
+            totalWrap.appendChild(secEl);
+          }
         }
 
         const progressEl = document.createElement("div");
@@ -9960,7 +10421,15 @@
             });
           }
         });
-        if (result.secondaryTotal !== null && result.secondaryTotal !== undefined) {
+        if (result.hasDualRolls) {
+          const s1 = document.createElement("div");
+          s1.style.cssText = "width:100%; font-size:11.5px; color:#86efac; margin-top:3px; font-weight:600;";
+          s1.textContent = `${result.primaryLabel || "ช่อง 1"} (${result.primaryFormula || ""}): ${result.primaryTotal}`;
+          const s2 = document.createElement("div");
+          s2.style.cssText = "width:100%; font-size:11.5px; color:#ffe3a8; margin-top:2px; font-weight:600;";
+          s2.textContent = `${result.secondaryLabel || "ช่อง 2"} (${result.secondaryFormula || ""}): ${result.secondaryTotal}`;
+          dom.resultBreakdown.append(s1, s2);
+        } else if (result.secondaryTotal !== null && result.secondaryTotal !== undefined) {
           const s2 = document.createElement("div");
           s2.style.cssText = "width:100%; font-size:11.5px; color:#ffe3a8; margin-top:3px; font-weight:600;";
           s2.textContent = `เต๋า 2 (${result.secondaryFormula || ""}): ${result.secondaryTotal}`;
@@ -10182,8 +10651,161 @@
         ctx.restore();
       }
 
+      const MAX_HISTORY_STEPS = 15;
+      const sceneHistoryMap = new Map(); // sceneId -> { undo: [], redo: [] }
+
+      function getSceneHistoryBuckets(sceneId = state.activeSceneId) {
+        const key = sceneId || "__default__";
+        let bucket = sceneHistoryMap.get(key);
+        if (!bucket) {
+          bucket = { undo: [], redo: [] };
+          sceneHistoryMap.set(key, bucket);
+        }
+        return bucket;
+      }
+
+      // Lightweight snapshot: excludes mapDataUrl (Base64 background) to protect RAM
+      function captureSceneHistorySnapshot() {
+        return {
+          tokens: state.tokens.map((t) => ({
+            ...t,
+            statuses: Array.isArray(t.statuses) ? [...t.statuses] : [],
+            cards: Array.isArray(t.cards) ? t.cards.map((c) => ({ ...c })) : [],
+            spellSlots: t.spellSlots ? normalizeSpellSlots(t.spellSlots) : createDefaultSpellSlots(),
+            sheet: t.sheet ? normalizeSheet(t.sheet) : createDefaultSheet()
+          })),
+          nextZ: state.nextZ,
+          fogDataUrl: state.fogDataUrl || null,
+          drawings: Array.isArray(state.drawings)
+            ? state.drawings.map((d) => ({
+                ...d,
+                points: Array.isArray(d.points) ? d.points.map((p) => ({ x: p.x, y: p.y })) : []
+              }))
+            : [],
+          aoes: Array.isArray(state.aoes) ? state.aoes.map((a) => ({ ...a })) : []
+        };
+      }
+
+      function updateUndoRedoButtons() {
+        const bucket = getSceneHistoryBuckets();
+        const canUse = isDM();
+        if (dom.undoBtn) dom.undoBtn.disabled = !canUse || bucket.undo.length === 0;
+        if (dom.redoBtn) dom.redoBtn.disabled = !canUse || bucket.redo.length === 0;
+      }
+
+      function pushUndoSnapshot(preCaptured = null) {
+        if (!isDM() || isHydrating) return;
+        const bucket = getSceneHistoryBuckets();
+        const snap = preCaptured || captureSceneHistorySnapshot();
+        bucket.undo.push(snap);
+        if (bucket.undo.length > MAX_HISTORY_STEPS) {
+          bucket.undo.shift();
+        }
+        bucket.redo = [];
+        updateUndoRedoButtons();
+      }
+
+      function applyHistorySnapshot(snap, { broadcast = true } = {}) {
+        if (!snap) return;
+        const prevHydrating = isHydrating;
+        isHydrating = true;
+        try {
+          state.tokens = Array.isArray(snap.tokens)
+            ? snap.tokens.filter((t) => isDM() || !t.hidden).map((t) => ({
+                ...t,
+                hidden: !!t.hidden,
+                statuses: normalizeStatuses(t.statuses),
+                cards: normalizeCards(t.cards),
+                spellSlots: normalizeSpellSlots(t.spellSlots),
+                sheet: normalizeSheet(t.sheet)
+              }))
+            : [];
+          state.nextZ = typeof snap.nextZ === "number" ? snap.nextZ : 10;
+          if (state.selectedTokenId && !state.tokens.some((t) => t.id === state.selectedTokenId)) {
+            state.selectedTokenId = null;
+          }
+          dom.tokensLayer.textContent = "";
+          state.tokens.forEach((t) => renderTokenElement(t));
+
+          state.fogDataUrl = snap.fogDataUrl || null;
+          loadFogMaskFromDataUrl(state.fogDataUrl);
+
+          state.drawings = Array.isArray(snap.drawings)
+            ? snap.drawings.map((d) => ({
+                ...d,
+                points: Array.isArray(d.points) ? d.points.map((p) => ({ x: p.x, y: p.y })) : []
+              }))
+            : [];
+          state.aoes = Array.isArray(snap.aoes) ? snap.aoes.map((a) => ({ ...a })) : [];
+          renderAllDrawings();
+          renderAllAoes();
+
+          renderTokenList();
+          updateInspector();
+          updateQuickbarPosition();
+          renderCardsTray();
+          renderInitiativePanel();
+          highlightActiveTurnToken();
+          saveLiveStateToActiveScene();
+          if (!dom.sceneBar.classList.contains("collapsed")) renderSceneBar();
+        } finally {
+          isHydrating = prevHydrating;
+        }
+        scheduleAutoSave();
+
+        if (broadcast && net.role === "host") {
+          const guestTokens = state.tokens.filter((t) => !t.hidden).map((t) => ({ ...t, hidden: false }));
+          netSend({
+            type: "scene_state_sync",
+            sceneId: state.activeSceneId,
+            tokens: guestTokens,
+            nextZ: state.nextZ,
+            fogDataUrl: state.fogDataUrl || null,
+            drawings: state.drawings,
+            aoes: state.aoes
+          });
+        }
+      }
+
+      function performUndo() {
+        if (!isDM()) {
+          showToast("เฉพาะ DM เท่านั้นที่ใช้งาน Undo ได้");
+          return;
+        }
+        const bucket = getSceneHistoryBuckets();
+        if (bucket.undo.length === 0) return;
+        const current = captureSceneHistorySnapshot();
+        bucket.redo.push(current);
+        if (bucket.redo.length > MAX_HISTORY_STEPS) {
+          bucket.redo.shift();
+        }
+        const target = bucket.undo.pop();
+        applyHistorySnapshot(target, { broadcast: true });
+        updateUndoRedoButtons();
+        showToast("ย้อนกลับแล้ว (Undo)");
+      }
+
+      function performRedo() {
+        if (!isDM()) {
+          showToast("เฉพาะ DM เท่านั้นที่ใช้งาน Redo ได้");
+          return;
+        }
+        const bucket = getSceneHistoryBuckets();
+        if (bucket.redo.length === 0) return;
+        const current = captureSceneHistorySnapshot();
+        bucket.undo.push(current);
+        if (bucket.undo.length > MAX_HISTORY_STEPS) {
+          bucket.undo.shift();
+        }
+        const target = bucket.redo.pop();
+        applyHistorySnapshot(target, { broadcast: true });
+        updateUndoRedoButtons();
+        showToast("ทำซ้ำแล้ว (Redo)");
+      }
+
       function coverAllFog() {
         if (!isDM()) return;
+        pushUndoSnapshot();
         const ctx = dom.fogCanvas.getContext("2d");
         ctx.save();
         ctx.globalCompositeOperation = "source-over";
@@ -10196,6 +10818,9 @@
 
       function clearAllFog(fromRemote = false, sceneId = null) {
         if (!fromRemote && !isDM()) return;
+        if (!fromRemote && (!sceneId || sceneId === state.activeSceneId)) {
+          pushUndoSnapshot();
+        }
         const target = sceneId ? getSceneById(sceneId) : getActiveScene();
         if (target) target.fogDataUrl = null;
         if (!target || target.id === state.activeSceneId) {
@@ -10322,6 +10947,9 @@
       }
 
       function clearAllDrawAndAoe(fromRemote = false, sceneId = null) {
+        if (!fromRemote && isDM() && (!sceneId || sceneId === state.activeSceneId)) {
+          pushUndoSnapshot();
+        }
         const target = sceneId ? getSceneById(sceneId) : getActiveScene();
         if (target) {
           target.drawings = [];
@@ -10350,6 +10978,7 @@
 
         if (tool === "fog-add" || tool === "fog-erase") {
           if (!isDM()) return false;
+          pushUndoSnapshot();
           toolDrag.mode = tool;
           toolDrag.pointerId = e.pointerId;
           toolDrag.lastFogX = pt.x;
@@ -10360,6 +10989,7 @@
         }
 
         if (tool === "draw") {
+          if (isDM()) pushUndoSnapshot();
           toolDrag.mode = "draw";
           toolDrag.pointerId = e.pointerId;
           toolDrag.stroke = {
@@ -10374,6 +11004,7 @@
         }
 
         if (tool === "aoe-circle" || tool === "aoe-cone" || tool === "aoe-square") {
+          if (isDM()) pushUndoSnapshot();
           const shape = tool.replace("aoe-", "");
           const origin = snapRulerPoint(pt);
           toolDrag.mode = "aoe";
@@ -10860,6 +11491,7 @@
               const sid = msg.sceneId || state.activeSceneId;
               const patch = {};
               if (msg.cards !== undefined) patch.cards = normalizeCards(msg.cards);
+              if (msg.spellSlots !== undefined) patch.spellSlots = normalizeSpellSlots(msg.spellSlots);
               if (msg.stats !== undefined) patch.sheet = normalizeSheet(msg.stats);
               if (msg.hp !== undefined) patch.hp = msg.hp === null ? null : Number(msg.hp);
               if (msg.maxHp !== undefined) patch.maxHp = msg.maxHp === null ? null : Number(msg.maxHp);
@@ -10979,6 +11611,30 @@
               switchScene(msg.sceneId, { fromRemote: true, notify: true });
             }
             if (net.role === "host") hostRelay(msg, fromPeerId);
+            return;
+
+          case "scene_state_sync":
+            if (!isDM() && msg.sceneId) {
+              if (msg.sceneId === state.activeSceneId) {
+                applyHistorySnapshot({
+                  tokens: msg.tokens || [],
+                  nextZ: msg.nextZ,
+                  fogDataUrl: msg.fogDataUrl || null,
+                  drawings: msg.drawings || [],
+                  aoes: msg.aoes || []
+                }, { broadcast: false });
+              } else {
+                const s = getSceneById(msg.sceneId);
+                if (s) {
+                  s.tokens = Array.isArray(msg.tokens) ? msg.tokens : [];
+                  if (typeof msg.nextZ === "number") s.nextZ = msg.nextZ;
+                  s.fogDataUrl = msg.fogDataUrl || null;
+                  s.drawings = Array.isArray(msg.drawings) ? msg.drawings : [];
+                  s.aoes = Array.isArray(msg.aoes) ? msg.aoes : [];
+                  scheduleAutoSave();
+                }
+              }
+            }
             return;
 
           case "scene_rename":
@@ -11161,6 +11817,7 @@
                 hidden: net.role === "host" ? false : !!msg.token.hidden,
                 statuses: normalizeStatuses(msg.token.statuses),
                 cards: normalizeCards(msg.token.cards),
+                spellSlots: normalizeSpellSlots(msg.token.spellSlots),
                 sheet: normalizeSheet(msg.token.sheet)
               };
               if (incomingToken.hidden && !isDM()) return;
@@ -12170,6 +12827,7 @@
           btn.addEventListener("click", () => {
             const token = getSelectedToken();
             if (!token || !canControlToken(token)) return;
+            if (isDM() && !isHydrating) pushUndoSnapshot();
             const list = normalizeStatuses(token.statuses);
             const idx = list.indexOf(st.key);
             if (idx === -1) list.push(st.key);
@@ -12410,6 +13068,7 @@
           state.dmNotes = "";
           state.partyNotes = "";
           state.nextZ = 10;
+          sceneHistoryMap.clear();
 
           const blankScene = createSceneObj({
             name: "ฉาก 1",
@@ -12499,6 +13158,7 @@
               statuses: normalizeStatuses(t.statuses),
               hidden: !!t.hidden,
               cards: normalizeCards(t.cards),
+              spellSlots: normalizeSpellSlots(t.spellSlots),
               ownerId: typeof t.ownerId === "string" && t.ownerId.trim() ? t.ownerId.trim() : DM_OWNER_ID,
               ownerName: typeof t.ownerName === "string" && t.ownerName.trim() ? t.ownerName.trim().slice(0, 32) : "DM / มอนสเตอร์",
               deleteLocked: !!t.deleteLocked
@@ -12846,6 +13506,23 @@
             token.cards = cards;
             patch.cards = cards;
             totalCardsReset += tokenResetCount;
+          }
+
+          // 1b. Spell Slots reset (Long Rest always; Short Rest if shortRestSlots is enabled e.g. Warlock)
+          const slots = normalizeSpellSlots(token.spellSlots);
+          let slotsRestored = 0;
+          if (!isShort || slots.shortRestSlots) {
+            for (const key of Object.keys(slots.levels)) {
+              const lv = slots.levels[key];
+              if (lv && lv.max > 0 && lv.cur < lv.max) {
+                lv.cur = lv.max;
+                slotsRestored++;
+              }
+            }
+          }
+          if (slotsRestored > 0) {
+            token.spellSlots = slots;
+            patch.spellSlots = slots;
           }
 
           // 2. HP recovery
@@ -13533,6 +14210,7 @@
         // Token HP Inspector controls
         const commitTokenHp = (token, hp, maxHp) => {
           if (!canControlToken(token)) return;
+          if (isDM() && !isHydrating) pushUndoSnapshot();
           token.hp = hp;
           token.maxHp = maxHp;
           renderTokenElement(token);
@@ -13605,6 +14283,32 @@
           }, 210);
         });
         dom.addCardBtn.addEventListener("click", () => openCardEditorModal(null));
+        if (dom.addSpellLevelBtn) {
+          dom.addSpellLevelBtn.addEventListener("click", () => {
+            const token = getSelectedToken();
+            if (!token || !canControlToken(token)) return;
+            const slots = normalizeSpellSlots(token.spellSlots);
+            const nextLvl = clamp(slots.maxLevel + 1, 1, 99);
+            slots.maxLevel = nextLvl;
+            slots.levels[String(nextLvl)] = slots.levels[String(nextLvl)] || { cur: 0, max: 0 };
+            token.spellSlots = slots;
+            syncTokenSpellSlots(token);
+            showToast(`เพิ่มระดับเวทเวล ${nextLvl} ให้ "${token.name}" แล้ว`);
+          });
+        }
+        if (dom.warlockSlotsCheckbox) {
+          dom.warlockSlotsCheckbox.addEventListener("change", () => {
+            const token = getSelectedToken();
+            if (!token || !canControlToken(token)) return;
+            const slots = normalizeSpellSlots(token.spellSlots);
+            slots.shortRestSlots = !!dom.warlockSlotsCheckbox.checked;
+            token.spellSlots = slots;
+            syncTokenSpellSlots(token);
+            showToast(slots.shortRestSlots
+              ? `เปิดให้ "${token.name}" คืนช่องเวทตอน Short Rest (แบบ Warlock) แล้ว`
+              : `ตั้งค่าให้ "${token.name}" คืนช่องเวทเฉพาะ Long Rest แล้ว`);
+          });
+        }
         dom.restCardsBtn.addEventListener("click", () => {
           const token = getSelectedToken();
           if (!token || !canControlToken(token)) return;
@@ -13621,12 +14325,22 @@
               restoredCount++;
             }
           }
+          const slots = normalizeSpellSlots(token.spellSlots);
+          let slotsRestored = 0;
+          for (const key of Object.keys(slots.levels)) {
+            const lv = slots.levels[key];
+            if (lv && lv.max > 0 && lv.cur < lv.max) {
+              lv.cur = lv.max;
+              slotsRestored++;
+            }
+          }
           token.cards = cards;
+          token.spellSlots = slots;
           syncTokenCards(token);
           const skipNote = skippedConsumable > 0 ? ` (เว้นไอเทมสิ้นเปลือง ${skippedConsumable} ใบ)` : "";
-          showToast(restoredCount > 0
-            ? `🔄 รีเซ็ตจำนวนครั้งใช้สกิลของ "${token.name}" เต็มแล้ว (${restoredCount} ใบ)${skipNote}`
-            : `สกิลที่รีเซ็ตได้ของ "${token.name}" เต็มอยู่แล้ว${skipNote}`);
+          showToast((restoredCount > 0 || slotsRestored > 0)
+            ? `🔄 รีเซ็ตสกิล (${restoredCount} ใบ) และช่องเวทของ "${token.name}" เต็มแล้ว${skipNote}`
+            : `สกิลและช่องเวทที่รีเซ็ตได้ของ "${token.name}" เต็มอยู่แล้ว${skipNote}`);
         });
         dom.cardFormMaxUses.addEventListener("input", updateCardResetModeDisabled);
 
@@ -13689,7 +14403,16 @@
           const maxUsesRaw = dom.cardFormMaxUses.value.trim();
           const maxUses = maxUsesRaw === "" ? 0 : Math.max(0, Math.floor(Number(maxUsesRaw) || 0));
           const resetMode = CARD_RESET_MODES[dom.cardFormResetMode.value] ? dom.cardFormResetMode.value : "short";
+          const rawSpellLvl = Number(dom.cardFormSpellLevel ? dom.cardFormSpellLevel.value : -1);
+          const spellLevel = Number.isFinite(rawSpellLvl) ? clamp(Math.floor(rawSpellLvl), -1, 99) : -1;
           const description = dom.cardFormDesc.value.trim();
+
+          const slots = normalizeSpellSlots(token.spellSlots);
+          if (spellLevel > slots.maxLevel) {
+            slots.maxLevel = spellLevel;
+            slots.levels[String(spellLevel)] = slots.levels[String(spellLevel)] || { cur: 0, max: 0 };
+            token.spellSlots = slots;
+          }
 
           const cards = normalizeCards(token.cards);
           if (cardEditorState.editingCardId) {
@@ -13699,6 +14422,7 @@
               existing.name = name;
               existing.icon = icon;
               existing.type = type;
+              existing.spellLevel = spellLevel;
               existing.formula1 = formula1;
               existing.formula2 = formula2;
               existing.maxUses = maxUses;
@@ -13713,6 +14437,7 @@
               name,
               icon,
               type,
+              spellLevel,
               formula1,
               formula2,
               maxUses,
@@ -13740,10 +14465,14 @@
           if (card) openCardEditorModal(card);
         });
 
+        if (dom.undoBtn) dom.undoBtn.addEventListener("click", performUndo);
+        if (dom.redoBtn) dom.redoBtn.addEventListener("click", performRedo);
+
         // Keyboard shortcuts
         window.addEventListener("keydown", (e) => {
-          const tag = document.activeElement?.tagName;
-          const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+          const activeEl = document.activeElement;
+          const tag = activeEl?.tagName;
+          const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!activeEl?.isContentEditable;
           if (e.key === "Escape") {
             if (!dom.restModal.classList.contains("hidden")) closeRestModal();
             else if (!dom.cardModal.classList.contains("hidden")) closeCardEditorModal();
@@ -13755,6 +14484,24 @@
             return;
           }
           if (isTyping) return;
+          const modKey = e.ctrlKey || e.metaKey;
+          if (modKey && !e.altKey) {
+            const k = e.key.toLowerCase();
+            if (k === "z" && !e.shiftKey) {
+              if (isDM()) {
+                e.preventDefault();
+                performUndo();
+              }
+              return;
+            }
+            if (k === "y" || (k === "z" && e.shiftKey)) {
+              if (isDM()) {
+                e.preventDefault();
+                performRedo();
+              }
+              return;
+            }
+          }
           if (e.key === "Delete" || e.key === "Backspace") {
             if (state.selectedTokenId !== null) {
               e.preventDefault();
